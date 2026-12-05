@@ -1,0 +1,14 @@
+[package]
+name = "redforge-editor"
+description = "Editor logic and egui-based tooling. Never linked into shipped games."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+redforge-runtime = { workspace = true }
+redforge-ui = { workspace = true }
+redforge-project = { workspace = true }

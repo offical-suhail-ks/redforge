@@ -1,0 +1,20 @@
+[package]
+name = "redforge-runtime"
+description = "Engine runtime: game loop, system scheduling and lifecycle. Independent of the editor."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+redforge-core = { workspace = true }
+redforge-platform = { workspace = true }
+redforge-renderer = { workspace = true }
+redforge-scene = { workspace = true }
+redforge-assets = { workspace = true }
+redforge-physics = { workspace = true }
+redforge-audio = { workspace = true }
+redforge-scripting = { workspace = true }
+redforge-input = { workspace = true }

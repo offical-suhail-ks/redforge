@@ -1,0 +1,49 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/*",
+    "apps/*",
+    "tools/*",
+    "examples/*",
+]
+# Templates are copied by the project generator; they are not built in-tree.
+exclude = ["templates"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.80"
+license = "MIT"
+repository = "https://github.com/redforge-engine/redforge"
+authors = ["REDFORGE contributors"]
+
+# Internal crates. Third-party dependencies (wgpu, winit, bevy_ecs, glam,
+# rapier3d, kira, egui, ...) are added per crate as each subsystem lands.
+[workspace.dependencies]
+redforge-core       = { path = "crates/redforge-core" }
+redforge-platform   = { path = "crates/redforge-platform" }
+redforge-renderer   = { path = "crates/redforge-renderer" }
+redforge-scene      = { path = "crates/redforge-scene" }
+redforge-assets     = { path = "crates/redforge-assets" }
+redforge-physics    = { path = "crates/redforge-physics" }
+redforge-audio      = { path = "crates/redforge-audio" }
+redforge-scripting  = { path = "crates/redforge-scripting" }
+redforge-input      = { path = "crates/redforge-input" }
+redforge-animation  = { path = "crates/redforge-animation" }
+redforge-ui         = { path = "crates/redforge-ui" }
+redforge-navigation = { path = "crates/redforge-navigation" }
+redforge-runtime    = { path = "crates/redforge-runtime" }
+redforge-editor     = { path = "crates/redforge-editor" }
+redforge-project    = { path = "crates/redforge-project" }
+redforge-profiler   = { path = "crates/redforge-profiler" }
+redforge-plugins    = { path = "crates/redforge-plugins" }
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

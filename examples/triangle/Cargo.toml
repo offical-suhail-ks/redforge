@@ -1,0 +1,12 @@
+[package]
+name = "example-triangle"
+description = "Example: render a single triangle."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+redforge-runtime = { workspace = true }

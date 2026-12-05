@@ -1,0 +1,12 @@
+[package]
+name = "redforge-player"
+description = "REDFORGE Player: lightweight game runtime host (no editor code)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+redforge-runtime = { workspace = true }

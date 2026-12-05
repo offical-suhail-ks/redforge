@@ -1,0 +1,12 @@
+[package]
+name = "redforge-project-generator"
+description = "Generates new REDFORGE projects from templates."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+redforge-project = { workspace = true }
