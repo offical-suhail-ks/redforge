@@ -7,7 +7,7 @@
 Built on `wgpu` · Data-oriented ECS · Runtime fully independent from the editor
 
 ![Status](https://img.shields.io/badge/status-pre--alpha-orange)
-![Language](https://img.shields.io/badge/language-Rust-b7410e)
+![Language](https://img.shields.io/badge/language-Rust%202024-b7410e)
 ![Graphics](https://img.shields.io/badge/graphics-wgpu-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078d6)
 ![License](https://img.shields.io/badge/license-MIT-green)
@@ -38,7 +38,9 @@ can be built, tested and shipped on its own.
 > **Status: pre-alpha.** The workspace structure and crate boundaries are in place; subsystems are
 > being implemented incrementally. APIs will change without notice.
 
-**Initial target:** Windows 10/11 x64. Linux and macOS are planned as later targets.
+**Target:** advanced 3D PC games, built hybrid (reusable runtime + native editor).
+
+**Initial platform:** Windows 10/11 x64. Linux and macOS are planned as later targets.
 
 ## Design principles
 
@@ -52,6 +54,28 @@ can be built, tested and shipped on its own.
 - **Modular by default.** Every subsystem is its own crate with a small public surface.
 
 ## Technology stack
+
+### Locked decisions
+
+| Decision           | Choice                        |
+| ------------------ | ----------------------------- |
+| Architecture       | Hybrid                        |
+| Target             | Advanced 3D PC games          |
+| Main language      | Rust (edition 2024)           |
+| Graphics           | wgpu                          |
+| Rendering approach | Custom clustered/Forward+ PBR |
+| Native editor      | winit + egui                  |
+| ECS                | bevy_ecs                      |
+| Physics            | Rapier 3D                     |
+| Audio              | Kira                          |
+| Scripting          | Rhai                          |
+| Asset pipeline     | Custom + glTF                 |
+| Project format     | RON                           |
+| First platform     | Windows                       |
+| Future platforms   | Linux and macOS               |
+| Distribution       | Public GitHub / open source   |
+
+### Full stack
 
 | Layer                        | Technology         |
 | ---------------------------- | ------------------ |
@@ -80,27 +104,39 @@ can be built, tested and shipped on its own.
 
 ## Architecture
 
-Dependencies flow top to bottom. A layer may depend on the layers beneath it, never above.
+Three layers. Each may depend only on the layers beneath it.
 
 ```text
 +---------------------------------------------------------------+
-|  APPLICATIONS    Editor  |  Game Player  |  Asset Compiler    |
+|  REDFORGE EDITOR     native desktop development environment  |
+|  Scene editor | Material tools | Terrain | Asset browser      |
+|  Inspector | Profiler          (shared runtime APIs)          |
 +---------------------------------------------------------------+
-|  ENGINE RUNTIME  Game loop | Systems | Scheduling | Lifecycle |
+|  REDFORGE RUNTIME    the game execution layer                 |
+|  Renderer | Scene | Physics | Assets | Audio | Scripting      |
 +---------------------------------------------------------------+
-|  Renderer  |  Scene   | Physics | Audio | Assets  | Scripting |
-|  GPU and   |  World & |  Simu-  | Sound | Resour- | Gameplay  |
-|  graphics  | entities | lation  | proc. | ces     | logic     |
+|  REDFORGE FOUNDATION                                          |
+|  Core | Platform | Memory conventions | Events | OS abstraction|
 +---------------------------------------------------------------+
-|  REDFORGE CORE + PLATFORM                                     |
-|  Memory | Types | Events | Windowing | Input | OS integration  |
-+---------------------------------------------------------------+
+   Standalone game player = Runtime + selected modules.
+   No editor dependency. Games ship without development tools.
 ```
 
-The **editor** (`redforge-editor`, `apps/editor`) sits beside the runtime, not inside it. The
-**player** (`apps/player`) links only the runtime.
+> **The editor must never become a dependency of the standalone player.**
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/TECH_STACK.md](docs/TECH_STACK.md).
 
 ## Rendering pipeline
+
+REDFORGE uses a custom **clustered / Forward+ PBR** renderer. `wgpu` handles GPU access, not the
+renderer architecture: the render graph and passes are REDFORGE's own.
+
+**Progression:** (1) hardware-accelerated rendering, (2) meshes, cameras and depth, (3) PBR and
+dynamic lighting, (4) shadow maps and clustered lighting, (5) HDR, bloom and tonemapping,
+(6) GPU-driven culling and instancing, (7) volumetric atmosphere, fog and advanced post-processing,
+(8) global illumination and ray-tracing research.
+
+Target frame flow:
 
 ```text
 Scene Data
@@ -123,9 +159,8 @@ Post Processing  (HDR · Bloom · Tonemapping)
 Final Frame
 ```
 
-The first renderer iterations will run these passes in a fixed order. A flexible **render graph**
-will follow, so passes can be scheduled and optimised declaratively instead of being hard-coded in
-one large render function.
+Early iterations run these passes in a fixed order; a custom **render graph** will then schedule and
+optimise them instead of one large hard-coded render function.
 
 ## Repository layout
 
@@ -188,6 +223,7 @@ redforge/
 - [Rust](https://rustup.rs) (stable). `rust-toolchain.toml` pins the channel and components.
 - A GPU with Vulkan or DirectX 12 support.
 - Windows 10/11 x64.
+- Rust 1.93 or newer (edition 2024).
 
 ### Build
 
@@ -216,19 +252,20 @@ cargo run -p example-triangle
 
 ## Roadmap
 
-- [x] Workspace and crate structure
-- [ ] Platform layer: window, input, event loop
-- [ ] Renderer foundation: device, swapchain, triangle
-- [ ] Camera, meshes, textures, glTF import
-- [ ] PBR materials and lighting
-- [ ] Shadows, depth pre-pass, frustum culling
-- [ ] HDR, bloom and tonemapping
-- [ ] Render graph
-- [ ] ECS scene, hierarchy and RON serialization
-- [ ] Physics (rapier3d) and audio (kira)
-- [ ] Rhai scripting
-- [ ] Editor (egui)
-- [ ] Linux and macOS support
+**Milestone 01 - GPU Foundation** (current target)
+
+- [ ] Initialize `wgpu` and detect the GPU
+- [ ] Native window and GPU surface
+- [ ] Render a triangle
+- [ ] Render a rotating 3D cube
+- [ ] Camera controls
+- [ ] Directional light
+- [ ] Load a basic glTF model
+
+**Next:** editor viewport, PBR and shadows, clustered lighting, HDR post-processing, render graph,
+ECS scene with RON projects, physics, audio, scripting, editor tooling, then Linux and macOS.
+
+Full plan: [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Contributing
 

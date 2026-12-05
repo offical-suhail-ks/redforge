@@ -11,8 +11,8 @@ exclude = ["templates"]
 
 [workspace.package]
 version = "0.1.0"
-edition = "2021"
-rust-version = "1.80"
+edition = "2024"
+rust-version = "1.93"
 license = "MIT"
 repository = "https://github.com/redforge-engine/redforge"
 authors = ["REDFORGE contributors"]
